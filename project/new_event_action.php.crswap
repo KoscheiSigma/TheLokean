@@ -1,0 +1,67 @@
+<!-- Author: Maddie Ray Date: 5/2/26 -->
+<?php
+session_start();
+include "db.php";
+
+
+$errors = [];
+if(empty($_POST['event_name'])) {$errors[]="Event Name required";}
+elseif(!preg_match("/^[a-zA-Z0-9\s\-\',.!?]{1,100}$/", $_POST['event_name'])){
+    $errors[] = "Event Name contains invalid characters, must be 1-100 characters";
+}
+if(empty($_POST['sponser'])) {$errors[]="Sponser required";}
+elseif(!preg_match("/^[a-zA-Z0-9\s\-\']{1,100}$/", $_POST['sponser'])){
+    $errors[] = "Sponsor contains invalid characters, must be 1-100 characters";
+}
+if(empty($_POST['description'])){ $errors[]="Description required";}
+elseif(strlen($_POST['description'])<10){
+    $errors[] = "Description must be atleast 10 characters";
+}
+if(empty($_POST['date'])) $errors[]="Date required";
+elseif(!preg_match("/^\d{4}-\d{2}-\d{2}$/", $_POST['date'])){
+    $errors[] = "Invalid Date format (YYYY/MM/DD)";
+}
+if(empty($_POST['time'])) $errors[]="Time required";
+elseif(!preg_match("/^([01]\d|2[0-3]):([0-5]\d)$/", $_POST['time'])){
+     $errors[] = "Invalid Time format (HH:MM)";
+}
+
+if(!empty($errors)){
+    $_SESSION['errors']=$errors;
+    header("Location: new_event.php");
+    exit();
+}
+// $fp = fopen("events.txt", "a");
+// if(!$fp){
+//     $_SESSION['errors'][] = "File not found";
+//     header("location: new_event.php");
+//     exit();
+// }
+// fputcsv($fp,$_POST);
+// fclose($fp);
+
+$name = $_POST['event_name'];
+$sponser = $_POST['sponser'];
+$desc = $_POST['description'];
+$date = $_POST['date'];
+$time = $_POST['time'];
+
+
+$stmt = $conn->prepare("
+        INSERT INTO events (event_name, sponser, description, event_date, event_time)
+        VALUES(?, ?, ?, ?, ?)");
+if ($stmt->execute([$name, $sponser, $desc, $date, $time])){
+      $_SESSION['ev_message']="Event Added!";
+}
+      
+else{
+    $_SESSION['errors']= ["Error"];
+    header("Location: events.php");
+    exit();
+}
+
+
+
+header("Location: index.php");
+exit();
+?>
